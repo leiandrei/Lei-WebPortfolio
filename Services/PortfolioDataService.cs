@@ -19,10 +19,10 @@ public class PortfolioDataService : IPortfolioDataService
             Degree = "bachelor of science in computer science (2024-2026)",
             Certifications =
             [
-                new LinkItem("ibm machine learning professional certificate", "https://www.coursera.org/"),
-                new LinkItem("datacamp associate data scientist certificate", "https://www.datacamp.com/"),
-                new LinkItem("datacamp associate data engineer certificate", "https://www.datacamp.com/"),
-                new LinkItem("datacamp sql associate certificate", "https://www.datacamp.com/")
+                new LinkItem("ibm machine learning professional certificate", "https://coursera.org/share/386a7f68b99f048c9383e564aab7f8c9"),
+                new LinkItem("datacamp associate data scientist certificate", "https://www.datacamp.com/certificate/DSA0010268921115"),
+                new LinkItem("datacamp associate data engineer certificate", "https://www.datacamp.com/certificate/DEA0015602813715"),
+                new LinkItem("datacamp sql associate certificate", "https://www.datacamp.com/certificate/SQA0019395961214")
             ],
             ExperienceRole = "./machine learning engineer intern",
             ExperienceHighlights =
@@ -30,7 +30,7 @@ public class PortfolioDataService : IPortfolioDataService
                 "A remote ML Engineering internship from Flyrank AI lasting 3 months of work. Provided content strategists with data-driven SEO triage decision-support for optimizing website content publication.",
                 "Engineered XGBoost and Random Forest regressors in Python on 340k+ search records to model CTR from intent and ranking signals, improving prediction accuracy over baseline (0.496 vs. 0.543 MAE)."
             ],
-            InternshipProjectUrl = "https://github.com/leiandrei",
+            InternshipProjectUrl = "https://github.com/leiandrei/flyrank-ml-internship-starter",
             SkillCategories =
             [
                 new SkillCategory("./skills/programming-languages", ["python", "c/c++", "c#", "java", "r programming", "javascript"]),
@@ -44,25 +44,25 @@ public class PortfolioDataService : IPortfolioDataService
                     "projects/text-or-trap",
                     ["python", "sklearn"],
                     "Served and deployed an ML classifier model in detecting SMS Phishing using NTC dataset. Deployed in ASP.NET Web App and FastAPI.",
-                    "https://github.com/leiandrei/sms-scam-classification"
+                    "https://github.com/leiandrei/sms-smishing-classification"
                 ),
                 new ProjectItem(
                     "projects/fraudulens",
                     ["python", "sklearn"],
                     "Modeled and benchmarked ML classifier models to predict fraudulent bank transactions within an imbalanced dataset.",
-                    "https://github.com/leiandrei"
+                    "https://github.com/leiandrei/FrauduLens-Credit-Card-Fraud-Detection-utilizing-Classifier-Models-and-Anomaly-Detection"
                 ),
                 new ProjectItem(
                     "projects/weather-batch-pipeline",
                     ["python", "airflow", "pandas", "docker", "postgresql"],
                     "Implemented a Batch ETL Data Pipeline architecture by pulling OpenWeatherMap API PH-based weather data. Orchestrated ETL tasks using DAGs in Apache Airflow.",
-                    "https://github.com/leiandrei"
+                    "https://github.com/leiandrei/Weather-API-ETL"
                 ),
                 new ProjectItem(
                     "projects/flexify",
                     ["c#", "aspnet core", "mssql", "docker"],
                     "Deployed a MVC Web Application using ASP.NET Core Web Framework running a MS SQL Server database deployed in Azure SQL and Render.",
-                    "https://github.com/leiandrei"
+                    "https://github.com/leiandrei/Flexify"
                 )
             ],
             SocialLinks =

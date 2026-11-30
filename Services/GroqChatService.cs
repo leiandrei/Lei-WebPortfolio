@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
@@ -10,10 +11,12 @@ public interface IChatService
     Task<string> AskAsync(string userMessage);
 }
 
-public class GeminiChatService : IChatService
+public class GroqChatService : IChatService
 {
     private readonly HttpClient _httpClient;
-    private readonly GeminiSettings _settings;
+    private readonly GroqSettings _settings;
+
+    private const string Endpoint = "https://api.groq.com/openai/v1/chat/completions";
 
     private const string SystemPrompt = """
         You are the terminal AI assistant embedded in Lei Andrei Domaoal's Web Portfolio.
@@ -31,7 +34,7 @@ public class GeminiChatService : IChatService
           4. Flexify: Full-stack ASP.NET Core MVC web app backed by MS SQL Server deployed on Azure SQL and Render.
         """;
 
-    public GeminiChatService(HttpClient httpClient, IOptions<GeminiSettings> settings)
+    public GroqChatService(HttpClient httpClient, IOptions<GroqSettings> settings)
     {
         _httpClient = httpClient;
         _settings = settings.Value;
@@ -39,48 +42,44 @@ public class GeminiChatService : IChatService
 
     public async Task<string> AskAsync(string userMessage)
     {
-        if (string.IsNullOrWhiteSpace(_settings.ApiKey) || _settings.ApiKey == "YOUR_GEMINI_API_KEY")
+        if (string.IsNullOrWhiteSpace(_settings.ApiKey))
         {
-            return "[system]: Gemini API key is not configured yet. Add your key under GeminiSettings:ApiKey in appsettings.json to enable live responses.";
+            return "[system]: Groq API key is not configured yet.";
         }
-
-        var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{_settings.Model}:generateContent?key={_settings.ApiKey}";
 
         var payload = new
         {
-            systemInstruction = new
+            model = _settings.Model,
+            messages = new[]
             {
-                parts = new[] { new { text = SystemPrompt } }
+                new { role = "system", content = SystemPrompt },
+                new { role = "user", content = userMessage }
             },
-            contents = new[]
-            {
-                new
-                {
-                    role = "user",
-                    parts = new[] { new { text = userMessage } }
-                }
-            }
+            temperature = 0.6,
+            max_completion_tokens = 512
         };
 
         var json = JsonSerializer.Serialize(payload);
-        using var content = new StringContent(json, Encoding.UTF8, "application/json");
-        using var response = await _httpClient.PostAsync(endpoint, content);
+        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _settings.ApiKey);
+        request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+        using var response = await _httpClient.SendAsync(request);
 
         if (!response.IsSuccessStatusCode)
         {
-            return $"[error {(int)response.StatusCode}]: Unable to reach AI service right now.";
+            return $"[error {(int)response.StatusCode}]: Unable to reach Groq AI service right now.";
         }
 
         using var stream = await response.Content.ReadAsStreamAsync();
         using var doc = await JsonDocument.ParseAsync(stream);
 
         var reply = doc.RootElement
-            .GetProperty("candidates")[0]
+            .GetProperty("choices")[0]
+            .GetProperty("message")
             .GetProperty("content")
-            .GetProperty("parts")[0]
-            .GetProperty("text")
             .GetString();
 
-        return reply ?? "[empty response]";
+        return reply?.Trim() ?? "[empty response]";
     }
 }

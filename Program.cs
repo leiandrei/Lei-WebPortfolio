@@ -7,11 +7,11 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.Configure<PortfolioSettings>(builder.Configuration.GetSection("PortfolioSettings"));
 builder.Services.Configure<GmailSettings>(builder.Configuration.GetSection("GmailSettings"));
-builder.Services.Configure<GeminiSettings>(builder.Configuration.GetSection("GeminiSettings"));
+builder.Services.Configure<GroqSettings>(builder.Configuration.GetSection("GroqSettings"));
 
 builder.Services.AddScoped<IPortfolioDataService, PortfolioDataService>();
 builder.Services.AddScoped<IEmailService, GmailEmailService>();
-builder.Services.AddHttpClient<IChatService, GeminiChatService>();
+builder.Services.AddHttpClient<IChatService, GroqChatService>();
 
 var app = builder.Build();
 

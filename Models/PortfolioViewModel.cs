@@ -14,10 +14,10 @@ public class GmailSettings
     public string RecipientEmail { get; set; } = string.Empty;
 }
 
-public class GeminiSettings
+public class GroqSettings
 {
     public string ApiKey { get; set; } = string.Empty;
-    public string Model { get; set; } = "gemini-2.5-flash";
+    public string Model { get; set; } = "openai/gpt-oss-20b";
 }
 
 public record LinkItem(string Label, string Url);

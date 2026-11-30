@@ -1,9 +1,10 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>0f2a47f6-ee43-4a94-b061-4f2edc833284</UserSecretsId>
   </PropertyGroup>
 
   <Target Name="Tailwind" BeforeTargets="Build">
