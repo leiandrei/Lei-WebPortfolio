@@ -1,0 +1,12 @@
+**/.git
+**/.gitignore
+**/.idea
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/node_modules
+wwwroot/css/app.css
+.env
+Dockerfile
+docker-compose.yml

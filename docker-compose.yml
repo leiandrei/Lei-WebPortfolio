@@ -1,0 +1,14 @@
+services:
+  webportfolio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lei-web-portfolio
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - GmailSettings__AppPassword=${GMAIL_APP_PASSWORD}
+      - GroqSettings__ApiKey=${GROQ_API_KEY}
+    restart: unless-stopped
