@@ -16,7 +16,7 @@ public class PortfolioDataService : IPortfolioDataService
             HeroIntro = "I am Lei Andrei Domaoal, and I showcase my interests and skills on Data Science and Machine Learning by building smart and deployable ML models with real-world applications and integrations.",
             AboutBio = "I am an enthusiastic Computer Science student whose expertise mostly focuses on Data Science and Engineering, with a keen interest in building Machine Learning and Deep Learning models.",
             University = "polytechnic university of the philippines",
-            Degree = "bachelor of science in computer science (2024-2026)",
+            Degree = "bachelor of science in computer science (2024-2028)",
             Certifications =
             [
                 new LinkItem("ibm machine learning professional certificate", "https://coursera.org/share/386a7f68b99f048c9383e564aab7f8c9"),
