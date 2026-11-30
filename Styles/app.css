@@ -1,0 +1,1008 @@
+@import "tailwindcss";
+@source "../Views/**/*.cshtml";
+@source "../wwwroot/js/**/*.js";
+
+/* ==========================================================================
+   lei.ai — terminal-style portfolio (Tailwind CSS v4)
+   --------------------------------------------------------------------------
+   Built from the 1366 x 4608 wireframe ("revamped portfolio"). Every desktop
+   measurement is a wireframe pixel multiplied by --u (1 wireframe px), so the
+   page keeps the wireframe's proportions at any width from 1024px up.
+   Below 1024px the layout stacks and uses normal rem sizes (hamburger nav).
+
+   Palette ........ black, white, and the wireframe's warm off-white (#f2f1e8)
+                    used only for shaded / hovered / active elements.
+   Fonts .......... IBM Plex Mono (body), Architype Fodor (everything else).
+                    Neither is declared for download here except Architype:
+                    put ArchitypeFodor.woff2 / .ttf in wwwroot/fonts, and load
+                    IBM Plex Mono (400, 700) in the layout.
+   Surfaces ....... .surface-light / .surface-dark swap --fg / --bg, so links,
+                    chips, cards and inputs invert automatically on black.
+
+   Tailwind pieces you can use in the .cshtml
+     Colors ........ bg-ink  text-paper  bg-hover
+     Fonts ......... font-mono  font-display      Easing ... ease-terminal
+     Animations .... animate-cursor  animate-message-in  animate-chat-dot
+                     animate-loading-dots
+     Variants ...... open:  shown:  current:  loaded:  nav-open:  no-js:
+
+   Hooks used by wwwroot/js/site.js
+     .site-nav.is-open · .nav-link.is-active · .reveal-section.is-visible
+     [data-typing] (typewriter) · .chatbot-panel.is-open · .btn-terminal.is-loading
+     .chatbot-fab[data-on="dark"] (flips to white over black sections)
+   ========================================================================== */
+
+@font-face {
+  font-family: "Architype Fodor";
+  src: url("/fonts/ArchitypeFodor.woff2") format("woff2"),
+  url("/fonts/ArchitypeFodor.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --------------------------------------------------------------------------
+   Theme tokens
+   -------------------------------------------------------------------------- */
+@theme static {
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Architype Fodor has no > ~ $ glyphs; the wireframe falls back to Noto Sans for them */
+  --font-display: "Architype Fodor", "Noto Sans", "IBM Plex Mono", monospace;
+
+  --color-ink: #000000;
+  --color-paper: #ffffff;
+  --color-hover: #f2f1e8; /* wireframe's shaded / active / hover fill */
+
+  --ease-terminal: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-cursor: cursorBlink 900ms steps(2, start) infinite;
+  --animate-message-in: messageIn 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-chat-dot: chatDot 1s ease-in-out infinite;
+  --animate-loading-dots: loadingDots 900ms steps(4, jump-none) infinite;
+
+  @keyframes cursorBlink {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes messageIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @keyframes chatDot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.25;
+      transform: translateY(0);
+    }
+    40% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
+
+  @keyframes loadingDots {
+    from {
+      width: 0;
+    }
+    to {
+      width: 3ch;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Custom variants (state classes toggled by JS become real Tailwind variants)
+   -------------------------------------------------------------------------- */
+@custom-variant open (&:is(.is-open, [data-open="true"]));
+@custom-variant shown (&:is(.is-visible));
+@custom-variant current (&:is(.is-active, [aria-current="true"], [aria-current="page"]));
+@custom-variant loaded (&:is(.is-loaded));
+@custom-variant nav-open (&:where(.site-nav.is-open *));
+@custom-variant no-js (@media (scripting: none));
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+@layer base {
+  :root {
+    color-scheme: light;
+    --fg: var(--color-ink);
+    --bg: var(--color-paper);
+    /* 1 wireframe pixel. The wireframe is 1366 wide; capped so ultra-wide screens don't balloon. */
+    --u: calc(min(100vw, 1920px) / 1366);
+  }
+
+  html {
+    @apply scroll-smooth bg-paper font-mono text-ink motion-reduce:scroll-auto;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-dvh overflow-x-clip bg-paper text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-ink text-paper;
+  }
+
+  /* Smooth hover transitions on every interactive element */
+  a,
+  button,
+  [role="button"],
+  input,
+  textarea {
+    @apply transition duration-200 ease-in-out;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-3 outline-dashed outline-current;
+  }
+
+  /* Reduced motion: stop all animation/transition motion site-wide */
+  *,
+  ::before,
+  ::after {
+    @variant motion-reduce {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Components
+   (inside @layer, so utilities in the views can still override them)
+   -------------------------------------------------------------------------- */
+@layer components {
+  /* ======================================================================
+     Surfaces: black / white sections
+     ====================================================================== */
+  .surface-light {
+    --fg: var(--color-ink);
+    --bg: var(--color-paper);
+    @apply bg-(--bg) text-(--fg);
+  }
+
+  .surface-dark {
+    --fg: var(--color-paper);
+    --bg: var(--color-ink);
+    @apply bg-(--bg) text-(--fg);
+  }
+
+  .surface-dark ::selection,
+  .surface-dark::selection {
+    @apply bg-paper text-ink;
+  }
+
+  /* One wireframe "screen" = 1366 x 768 (a full viewport). The arrow sits at the bottom. */
+  .page-section {
+    @apply relative px-6 pt-14 pb-28;
+  }
+
+  @media (width >= 64rem) {
+    .page-section {
+      min-height: max(100svh, calc(768 * var(--u)));
+      padding: calc(80 * var(--u)) calc(77 * var(--u)) calc(130 * var(--u));
+    }
+  }
+
+  /* ======================================================================
+     Typography
+     ====================================================================== */
+  .font-display-header {
+    @apply font-display;
+  }
+
+  /* "$ about_" — the blinking underscore is added to the .typed span */
+  .section-heading {
+    @apply font-display text-[2rem] leading-tight;
+  }
+
+  .typed::after {
+    @apply animate-cursor;
+    content: "_";
+  }
+
+  /* "> ./about/education/college", "> projects/text-or-trap" */
+  .card-title {
+    @apply font-display text-[1.45rem] leading-tight;
+  }
+
+  /* "> ./skills/dev-tools", "> ls" */
+  .group-title {
+    @apply font-display text-[1.2rem] leading-snug;
+  }
+
+  /* "> datacamp sql associate certificate" */
+  .list-line {
+    @apply font-display text-[1.05rem] leading-snug;
+  }
+
+  .terminal-text {
+    @apply text-[0.9rem]/[1.65] hyphens-auto text-justify;
+  }
+
+  .prompt-dollar {
+    @apply before:content-['$_'];
+  }
+
+  @media (width >= 64rem) {
+    .section-heading {
+      font-size: calc(48.4 * var(--u));
+      line-height: calc(58 * var(--u));
+    }
+
+    .card-title {
+      font-size: calc(48.4 * var(--u));
+      line-height: calc(62 * var(--u));
+    }
+
+    .group-title {
+      font-size: calc(40 * var(--u));
+      line-height: calc(55 * var(--u));
+    }
+
+    .list-line {
+      font-size: calc(33.3 * var(--u));
+      line-height: calc(36 * var(--u));
+    }
+
+    .terminal-text {
+      font-size: calc(26.7 * var(--u));
+      line-height: calc(37 * var(--u));
+    }
+  }
+
+  /* ======================================================================
+     Links: underlined (certifications, projects, experience) or shaded-only
+     (connect). Hover shades the link in the wireframe's off-white.
+     ====================================================================== */
+  .terminal-link {
+    @apply text-inherit underline hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink;
+    text-decoration-thickness: 0.085em;
+    text-underline-offset: 0.16em;
+  }
+
+  .terminal-link--shade {
+    @apply no-underline;
+    padding-right: 0.3em;
+  }
+
+  /* ======================================================================
+     Framed card (hero photo)
+     ====================================================================== */
+  .terminal-card-frame {
+    @apply overflow-hidden rounded-[1.25rem] border-4 border-(--fg);
+    box-shadow: 10px 8px 0 var(--fg);
+  }
+
+  @media (width >= 64rem) {
+    .terminal-card-frame {
+      border-radius: calc(20 * var(--u));
+      box-shadow: calc(12 * var(--u)) calc(9 * var(--u)) 0 var(--fg);
+    }
+  }
+
+  /* ======================================================================
+     Navbar + hamburger (collapses below 1024px)
+     ====================================================================== */
+  .site-nav {
+    @apply mt-4 rounded-2xl bg-ink px-5 py-4 text-paper;
+    box-shadow: 0 18px 32px -14px rgb(0 0 0 / 0.5);
+  }
+
+  .site-nav__bar {
+    @apply flex items-center justify-between gap-4;
+  }
+
+  .site-nav__brand {
+    @apply font-display text-[1.25rem] leading-none text-inherit no-underline;
+  }
+
+  .nav-toggle {
+    @apply inline-flex size-10 cursor-pointer flex-col items-center justify-center rounded-md border-0 bg-transparent text-inherit hover:bg-hover hover:text-ink lg:hidden;
+  }
+
+  .nav-toggle__bar {
+    @apply block h-0.5 w-6 bg-current transition duration-300 ease-terminal;
+  }
+
+  .nav-toggle__bar + .nav-toggle__bar {
+    @apply mt-[6px];
+  }
+
+  /* hamburger → X */
+  .nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(1) {
+    @apply translate-y-[8px] rotate-45;
+  }
+
+  .nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(2) {
+    @apply opacity-0;
+  }
+
+  .nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(3) {
+    @apply -translate-y-[8px] -rotate-45;
+  }
+
+  /* Collapsible menu. `invisible` keeps hidden links out of the tab order; the
+     visibility change is delayed on close so the collapse can finish first. */
+  .nav-menu {
+    @apply invisible grid grid-rows-[0fr] opacity-0 nav-open:visible nav-open:grid-rows-[1fr] nav-open:opacity-100 lg:visible lg:grid-rows-[1fr] lg:opacity-100 no-js:visible no-js:grid-rows-[1fr] no-js:opacity-100;
+    transition:
+            grid-template-rows 300ms cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 200ms ease,
+            visibility 0s linear 300ms;
+  }
+
+  .nav-menu:where(.site-nav.is-open *) {
+    transition-delay: 0s;
+  }
+
+  .nav-menu__inner {
+    @apply min-h-0 overflow-hidden lg:flex lg:items-center lg:overflow-visible;
+  }
+
+  /* "> ls" */
+  .nav-prompt {
+    @apply block pt-4 font-display text-[1.1rem] leading-none before:content-['>_'] lg:pt-0;
+  }
+
+  .nav-links {
+    @apply mt-3 flex list-none flex-col gap-1 pb-1 lg:mt-0 lg:grid lg:grid-cols-5 lg:pb-0;
+  }
+
+  .nav-link {
+    @apply inline-block px-3 py-1.5 font-display text-[1.05rem] leading-none text-inherit no-underline hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink current:bg-hover current:text-ink;
+  }
+
+  .nav-toggle {
+    @apply no-js:hidden;
+  }
+
+  @media (width >= 64rem) {
+    .site-nav {
+      margin: calc(35 * var(--u)) calc(65 * var(--u)) 0;
+      padding: calc(12 * var(--u)) calc(39 * var(--u)) calc(33 * var(--u));
+      border-radius: calc(21 * var(--u));
+      box-shadow: 0 calc(24 * var(--u)) calc(38 * var(--u)) calc(-14 * var(--u)) rgb(0 0 0 / 0.5);
+    }
+
+    .site-nav__brand {
+      font-size: calc(32.8 * var(--u));
+      line-height: calc(52 * var(--u));
+    }
+
+    .nav-prompt {
+      width: calc(111 * var(--u));
+      font-size: calc(32.8 * var(--u));
+      line-height: calc(52 * var(--u));
+    }
+
+    .nav-links {
+      width: calc(1035 * var(--u));
+      margin-top: calc(6 * var(--u));
+    }
+
+    .nav-link {
+      display: block;
+      width: calc(144 * var(--u));
+      height: calc(40 * var(--u));
+      margin-inline: auto;
+      padding: 0;
+      font-size: calc(26.7 * var(--u));
+      line-height: calc(40 * var(--u));
+      text-align: center;
+    }
+  }
+
+  /* ======================================================================
+     Hero
+     ====================================================================== */
+  .hero__grid {
+    @apply mt-10 grid gap-10;
+  }
+
+  .hero__title {
+    @apply font-display text-[3rem] leading-none;
+  }
+
+  .hero__text .terminal-text {
+    @apply mt-4;
+  }
+
+  .hero__photo {
+    @apply aspect-square w-full max-w-sm justify-self-center;
+  }
+
+  .hero__photo img {
+    @apply size-full object-cover;
+  }
+
+  @media (width >= 64rem) {
+    .page-section.hero {
+      padding: 0 0 calc(40 * var(--u));
+    }
+
+    .hero__grid {
+      grid-template-columns: calc(583 * var(--u)) calc(408 * var(--u));
+      column-gap: calc(117 * var(--u));
+      margin: calc(37 * var(--u)) 0 0 calc(100 * var(--u));
+    }
+
+    .hero__title {
+      font-size: calc(74.7 * var(--u));
+      line-height: calc(101 * var(--u));
+    }
+
+    .hero__text .terminal-text {
+      margin-top: calc(21 * var(--u));
+      padding-left: calc(5 * var(--u));
+    }
+
+    .hero__photo {
+      width: calc(408 * var(--u));
+      max-width: none;
+      height: calc(407 * var(--u));
+      margin-top: calc(9 * var(--u));
+      aspect-ratio: auto;
+    }
+  }
+
+  /* ======================================================================
+     Buttons (Download CV, Submit)
+     ====================================================================== */
+  .btn-terminal {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-ink px-8 py-4 font-display text-[1.25rem] leading-none text-paper no-underline;
+    box-shadow: 0 16px 26px -12px rgb(0 0 0 / 0.55);
+
+    &:hover,
+    &:focus-visible {
+      @apply -translate-y-0.5 bg-hover text-ink;
+    }
+
+    &:active {
+      @apply translate-y-0.5;
+      box-shadow: 0 6px 12px -8px rgb(0 0 0 / 0.55);
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      @apply pointer-events-none cursor-not-allowed opacity-60;
+    }
+  }
+
+  .btn-terminal--block {
+    @apply flex w-full;
+  }
+
+  .btn-download {
+    @apply mt-8;
+  }
+
+  /* Pending state: CV fetching from GDrive, form posting to Gmail */
+  .btn-terminal.is-loading {
+    @apply pointer-events-none;
+
+    &::after {
+      @apply inline-block w-[3ch] animate-loading-dots overflow-hidden text-left align-bottom font-mono;
+      content: "...";
+    }
+  }
+
+  @media (width >= 64rem) {
+    .btn-terminal {
+      min-width: calc(218 * var(--u));
+      height: calc(77 * var(--u));
+      padding: 0 calc(20 * var(--u));
+      border-radius: calc(21 * var(--u));
+      font-size: calc(32.8 * var(--u));
+      box-shadow: 0 calc(22 * var(--u)) calc(30 * var(--u)) calc(-14 * var(--u)) rgb(0 0 0 / 0.55);
+    }
+
+    .btn-terminal--block {
+      height: calc(76 * var(--u));
+    }
+
+    .btn-download {
+      margin-top: calc(44 * var(--u));
+    }
+  }
+
+  /* ======================================================================
+     About
+     ====================================================================== */
+  .about__grid {
+    @apply grid gap-12;
+  }
+
+  .about__bio {
+    @apply mt-4;
+  }
+
+  .about__education {
+    @apply mt-10;
+  }
+
+  .list-lines {
+    @apply mt-4 grid gap-3 list-none;
+  }
+
+  @media (width >= 64rem) {
+    .about__grid {
+      grid-template-columns: 686fr 526fr;
+      column-gap: 0;
+    }
+
+    .about__bio {
+      max-width: calc(572 * var(--u));
+      margin-top: calc(12 * var(--u));
+    }
+
+    .about__education {
+      margin-top: calc(56 * var(--u));
+    }
+
+    .list-lines {
+      margin-top: calc(14 * var(--u));
+      row-gap: calc(12 * var(--u));
+    }
+
+    .list-lines--roomy {
+      row-gap: calc(25 * var(--u));
+      margin-top: calc(26 * var(--u));
+    }
+
+    .about__certs {
+      margin-top: 0;
+    }
+  }
+
+  /* ======================================================================
+     Experience
+     ====================================================================== */
+  .experience__body {
+    @apply mt-4 flex flex-col gap-6 font-bold;
+  }
+
+  .experience__link {
+    @apply mt-8 inline-block font-display text-[1.1rem];
+  }
+
+  @media (width >= 64rem) {
+    .experience__body {
+      max-width: calc(1073 * var(--u));
+      margin-top: calc(14 * var(--u));
+      row-gap: calc(35 * var(--u));
+    }
+
+    .experience__link {
+      margin-top: calc(34 * var(--u));
+      font-size: calc(26.7 * var(--u));
+    }
+  }
+
+  /* ======================================================================
+     Skills
+     ====================================================================== */
+  .skills__grid {
+    @apply mt-8 grid gap-10;
+  }
+
+  .skill-group + .skill-group {
+    @apply mt-8;
+  }
+
+  .chip-list {
+    @apply mt-4 flex flex-wrap gap-3;
+  }
+
+  .chip {
+    @apply inline-flex items-center justify-center rounded-full border-0 bg-(--fg) px-4 py-1.5 font-display text-[0.9rem] leading-none whitespace-nowrap text-(--bg);
+  }
+
+  a.chip,
+  button.chip,
+  .chip--interactive {
+    @apply hover:-translate-y-0.5 hover:bg-hover hover:text-ink;
+  }
+
+  @media (width >= 64rem) {
+    .page-section.skills {
+      padding-inline: calc(88 * var(--u));
+    }
+
+    .skills__grid {
+      grid-template-columns: 707fr 483fr;
+      column-gap: 0;
+      margin-top: calc(14 * var(--u));
+    }
+
+    .skill-group + .skill-group {
+      margin-top: calc(33 * var(--u));
+    }
+
+    .skill-group .chip-list {
+      display: grid;
+      grid-template-columns: repeat(3, calc(121 * var(--u)));
+      gap: calc(17 * var(--u)) calc(19.5 * var(--u));
+      margin-top: calc(17 * var(--u));
+    }
+
+    .skill-group .chip {
+      width: 100%;
+      height: calc(41 * var(--u));
+      padding: 0;
+      font-size: calc(26.7 * var(--u));
+    }
+
+    .chip--xs {
+      font-size: calc(20 * var(--u)) !important;
+    }
+  }
+
+  /* ======================================================================
+     Projects
+     ====================================================================== */
+  .projects__grid {
+    @apply mt-8 grid gap-10;
+  }
+
+  .project-card {
+    @apply flex flex-col;
+  }
+
+  .project-tags {
+    @apply mt-2 flex flex-wrap gap-2;
+  }
+
+  .project-tags .chip {
+    @apply px-3 py-1 text-[0.75rem];
+  }
+
+  .project-card__desc {
+    @apply mt-4 text-[0.8rem]/[1.6] hyphens-auto text-justify;
+  }
+
+  @media (width >= 64rem) {
+    .projects__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: calc(31 * var(--u)) 0;
+      margin-top: calc(10 * var(--u));
+    }
+
+    .project-tags {
+      gap: calc(12 * var(--u));
+      margin: calc(8 * var(--u)) 0 0 calc(35 * var(--u));
+    }
+
+    .project-tags .chip {
+      width: calc(93 * var(--u));
+      height: calc(31 * var(--u));
+      padding: 0;
+      font-size: calc(20.6 * var(--u));
+    }
+
+    .project-card__desc {
+      max-width: calc(480 * var(--u));
+      margin: calc(23 * var(--u)) 0 0 calc(35 * var(--u));
+      font-size: calc(20 * var(--u));
+      line-height: calc(28 * var(--u));
+    }
+  }
+
+  /* ======================================================================
+     Middle arrow: step up one section, in order, back to the landing page
+     (mix-blend-difference keeps it legible on white, black, and across the
+     contacts split)
+     ====================================================================== */
+  .scroll-arrow {
+    @apply absolute bottom-8 left-1/2 -translate-x-1/2 px-4 py-2 text-white mix-blend-difference hover:-translate-y-1.5 focus-visible:-translate-y-1.5 active:-translate-y-0.5;
+  }
+
+  .scroll-arrow svg {
+    @apply block h-7 w-8;
+  }
+
+  @media (width >= 64rem) {
+    .scroll-arrow {
+      bottom: calc(52 * var(--u));
+    }
+
+    .scroll-arrow svg {
+      width: calc(35 * var(--u));
+      height: calc(33 * var(--u));
+    }
+  }
+
+  /* ======================================================================
+     Contacts (white form | black connect-with-me)
+     ====================================================================== */
+  .contact-split {
+    @apply relative grid grid-cols-1;
+  }
+
+  .contact-split__form {
+    @apply px-6 pt-14 pb-24;
+  }
+
+  .contact-split__connect {
+    @apply px-6 pt-14 pb-28;
+  }
+
+  .contact-form {
+    @apply mt-6 grid gap-5;
+  }
+
+  .form-field {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .form-label {
+    @apply pl-2 font-display text-[1rem] leading-none;
+  }
+
+  .form-control {
+    @apply w-full rounded-full border-4 border-(--fg) bg-(--bg) px-6 py-3 font-display text-[1rem] text-(--fg) placeholder:text-current placeholder:opacity-80 hover:bg-hover hover:text-ink;
+    box-shadow: -8px 9px 0 var(--fg);
+
+    &:focus {
+      @apply bg-(--bg) text-(--fg) outline-2 outline-offset-4 outline-dashed outline-current;
+    }
+
+    /* Invalid = dashed border + "!" (monochrome palette, so no red) */
+    &:user-invalid,
+    &[aria-invalid="true"] {
+      @apply border-dashed;
+    }
+
+    /* Browser autofill would otherwise paint it yellow/blue */
+    &:-webkit-autofill {
+      -webkit-text-fill-color: var(--fg);
+      box-shadow: inset 0 0 0 1000px var(--bg), -8px 9px 0 var(--fg);
+    }
+  }
+
+  textarea.form-control {
+    @apply min-h-44 resize-y rounded-[1.75rem];
+  }
+
+  .form-error {
+    @apply text-[0.75rem] before:content-['!_'];
+  }
+
+  /* Spam trap: keep in the DOM, hide from people */
+  .form-honeypot {
+    @apply -left-[9999px] size-px overflow-hidden;
+    position: absolute !important;
+  }
+
+  .form-status {
+    @apply rounded-lg border-2 border-(--fg) px-3 py-2 text-[0.8rem] empty:hidden;
+
+    &[data-state="pending"]::before {
+      content: "… ";
+    }
+
+    &[data-state="success"]::before {
+      content: "✓ ";
+    }
+
+    &[data-state="error"] {
+      @apply border-dashed;
+    }
+
+    &[data-state="error"]::before {
+      content: "✗ ";
+    }
+  }
+
+  .connect-links {
+    @apply mt-4 grid grid-cols-2 gap-x-6 gap-y-4;
+  }
+
+  .connect-links a {
+    @apply justify-self-start font-display text-[1.4rem] leading-tight;
+  }
+
+  @media (width >= 64rem) {
+    .contact-split {
+      grid-template-columns: 1fr 1fr;
+      min-height: max(100svh, calc(768 * var(--u)));
+    }
+
+    .contact-split__form {
+      padding: calc(58 * var(--u)) calc(54 * var(--u)) calc(39 * var(--u)) calc(63 * var(--u));
+    }
+
+    .contact-split__connect {
+      padding: calc(175 * var(--u)) calc(60 * var(--u)) 0 calc(145 * var(--u));
+    }
+
+    .contact-form {
+      margin-top: calc(21 * var(--u));
+      row-gap: calc(17 * var(--u));
+    }
+
+    .form-field {
+      gap: calc(13 * var(--u));
+      margin-left: calc(11 * var(--u));
+    }
+
+    .form-label {
+      padding-left: calc(21 * var(--u));
+      font-size: calc(26.7 * var(--u));
+      line-height: calc(27 * var(--u));
+    }
+
+    .form-control {
+      height: calc(67 * var(--u));
+      padding: 0 calc(30 * var(--u));
+      border-width: calc(4 * var(--u));
+      font-size: calc(26.7 * var(--u));
+      box-shadow: calc(-11 * var(--u)) calc(13 * var(--u)) 0 var(--fg);
+    }
+
+    textarea.form-control {
+      height: calc(224 * var(--u));
+      padding: calc(26 * var(--u)) calc(30 * var(--u));
+      border-radius: calc(40 * var(--u));
+      line-height: calc(32 * var(--u));
+    }
+
+    .form-field--message {
+      margin-top: calc(13 * var(--u));
+    }
+
+    .contact-form .btn-terminal--block {
+      margin: calc(24 * var(--u)) 0 0;
+      width: calc(566 * var(--u));
+      max-width: none;
+    }
+
+    .connect-links {
+      grid-template-columns: calc(237 * var(--u)) 1fr;
+      row-gap: calc(37 * var(--u));
+      margin-top: calc(24 * var(--u));
+    }
+
+    .connect-links a {
+      font-size: calc(48.4 * var(--u));
+      line-height: calc(54 * var(--u));
+    }
+  }
+
+  /* ======================================================================
+     AI chatbot
+     ====================================================================== */
+  /* Launcher: black on white sections, white on black ones (JS sets data-on="dark") */
+  .chatbot-fab {
+    @apply fixed right-4 bottom-4 z-60 grid size-14 cursor-pointer place-items-center rounded-full border-0 bg-ink p-1 text-center font-display text-[0.65rem] leading-none whitespace-nowrap text-paper hover:scale-110 focus-visible:scale-110 active:scale-95;
+    box-shadow: 0 10px 22px -6px rgb(0 0 0 / 0.55);
+
+    &[data-on="dark"] {
+      @apply bg-paper text-ink;
+      box-shadow: 0 10px 22px -6px rgb(255 255 255 / 0.25);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .chatbot-fab {
+      right: calc(36 * var(--u));
+      bottom: calc(36 * var(--u));
+      width: calc(81 * var(--u));
+      height: calc(81 * var(--u));
+      font-size: calc(20.1 * var(--u));
+    }
+  }
+
+  .chatbot-panel {
+    @apply pointer-events-none invisible fixed right-4 bottom-21 z-59 flex translate-y-3 flex-col overflow-hidden rounded-xl border-2 border-paper bg-ink text-paper opacity-0 open:pointer-events-auto open:visible open:translate-y-0 open:opacity-100;
+    width: min(24rem, calc(100vw - 2rem));
+    height: min(32rem, calc(100dvh - 7.5rem));
+    box-shadow: 0 0 0 2px var(--color-ink), 8px 8px 0 var(--color-ink);
+    transition:
+            opacity 200ms ease,
+            translate 300ms cubic-bezier(0.16, 1, 0.3, 1),
+            visibility 0s linear 300ms;
+
+    &:is(.is-open, [data-open="true"]) {
+      transition-delay: 0s;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .chatbot-panel {
+      right: calc(36 * var(--u));
+      bottom: calc(36 * var(--u) + 81 * var(--u) + 16px);
+    }
+  }
+
+  @media (width < 30rem) {
+    .chatbot-panel {
+      @apply right-2 left-2;
+      width: auto;
+    }
+  }
+
+  .chatbot-header {
+    @apply flex items-center justify-between gap-3 border-b-2 border-paper px-[0.85rem] py-[0.6rem] font-display text-[0.9rem];
+  }
+
+  .chatbot-close {
+    @apply cursor-pointer rounded-sm border-0 bg-transparent px-2 py-[0.1rem] text-inherit hover:bg-hover hover:text-ink;
+  }
+
+  .chatbot-messages {
+    @apply flex flex-1 scroll-smooth flex-col gap-3 overflow-y-auto overscroll-contain p-[0.85rem] text-[0.8rem]/[1.55];
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-paper) var(--color-ink);
+  }
+
+  .chat-msg {
+    @apply max-w-full animate-message-in whitespace-pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .chat-msg--bot {
+    @apply before:content-['>_'];
+  }
+
+  .chat-msg--user {
+    @apply max-w-[85%] self-end rounded-lg bg-paper px-[0.6rem] py-[0.35rem] text-ink before:content-['$_'];
+  }
+
+  .chat-typing {
+    @apply inline-flex items-center gap-1;
+
+    > span {
+      @apply size-[0.35rem] animate-chat-dot rounded-full bg-current;
+    }
+
+    > span:nth-child(2) {
+      animation-delay: 150ms;
+    }
+
+    > span:nth-child(3) {
+      animation-delay: 300ms;
+    }
+  }
+
+  .chatbot-form {
+    @apply flex gap-2 border-t-2 border-paper p-[0.6rem];
+  }
+
+  .chatbot-input {
+    @apply min-w-0 flex-1 rounded-lg border-2 border-paper bg-ink px-[0.65rem] py-[0.45rem] text-[0.8rem] text-paper placeholder:text-current placeholder:opacity-55 hover:bg-hover hover:text-ink focus:bg-ink focus:text-paper;
+  }
+
+  .chatbot-send {
+    @apply cursor-pointer rounded-lg border-2 border-paper bg-paper px-3 py-[0.45rem] font-display text-[0.8rem] text-ink hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* ======================================================================
+     Lazy-scroll reveal
+     ====================================================================== */
+  /* Reset with `translate-none` (not translate-y-0) when shown: a leftover transform would keep a
+     stacking context alive and break the blend-mode arrow. */
+  .reveal-section {
+    @apply translate-y-[18px] opacity-0 will-change-[opacity,translate] shown:translate-none shown:opacity-100 shown:will-change-auto motion-reduce:translate-none motion-reduce:opacity-100 no-js:translate-none no-js:opacity-100;
+    transition:
+            opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+            translate 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  /* Lazy-loaded images fade in once loaded (JS adds .is-loaded) */
+  .lazy-img {
+    @apply opacity-0 transition-opacity duration-500 ease-in-out loaded:opacity-100 motion-reduce:opacity-100 no-js:opacity-100;
+  }
+}
