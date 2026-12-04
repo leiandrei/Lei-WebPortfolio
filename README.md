@@ -5,7 +5,7 @@ A monochrome, bash terminal-inspired personal web portfolio built with **ASP.NET
 ---
 ## Features
 
-- **Bash Terminal UI/UX**: Directory-style navigation (`> ls`, `./about`, `./experience`, `./skills`, `./projects`, `./contacts`), `IBM Plex Mono` & `Architype Fodor` typography, IntersectionObserver typing animations on section headers, lazy-scroll reveal transitions, responsive mobile hamburger menu, and a quick scroll-to-top button.
+- **Bash Terminal UI/UX**: Directory-style navigation (`> ls`, `./about`, `./experience`, `./skills`, `./projects`, `./contacts`), `Jetbrains Mono` & `Architype Fodor` typography, IntersectionObserver typing animations on section headers, lazy-scroll reveal transitions, responsive mobile hamburger menu, and a quick scroll-to-top button.
 - **Embedded AI Terminal Chatbot (`> ai_chat_`)**: Floating terminal assistant powered by the **Groq Chat Completions API** (`openai/gpt-oss-20b`), pre-configured with system context covering education, Flyrank AI internship experience, certifications, tech stack, and projects.
 - **Gmail SMTP Contact Form (`$contacts_`)**: Asynchronous form submission protected with ASP.NET Core Anti-Forgery tokens, sending inquiries directly to Gmail via `smtp.gmail.com` (`STARTTLS`).
 ---

@@ -12,10 +12,10 @@
 
    Palette ........ black, white, and the wireframe's warm off-white (#f2f1e8)
                     used only for shaded / hovered / active elements.
-   Fonts .......... IBM Plex Mono (body), Architype Fodor (everything else).
+   Fonts .......... JetBrains Mono (body), Architype Fodor (everything else).
                     Neither is declared for download here except Architype:
                     put ArchitypeFodor.woff2 / .ttf in wwwroot/fonts, and load
-                    IBM Plex Mono (400, 700) in the layout.
+                    JetBrains Mono (400, 500, 700) in the layout.
    Surfaces ....... .surface-light / .surface-dark swap --fg / --bg, so links,
                     chips, cards and inputs invert automatically on black.
 
@@ -54,9 +54,9 @@
    Theme tokens
    -------------------------------------------------------------------------- */
 @theme static {
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   /* Architype Fodor has no > ~ $ glyphs; the wireframe falls back to Noto Sans for them */
-  --font-display: "Architype Fodor", "Noto Sans", "IBM Plex Mono", monospace;
+  --font-display: "Architype Fodor", "Noto Sans", "JetBrains Mono", monospace;
 
   --color-ink: #000000;
   --color-paper: #ffffff;
@@ -1135,28 +1135,4 @@
   .lazy-img {
     @apply opacity-0 transition-opacity duration-500 ease-in-out loaded:opacity-100 motion-reduce:opacity-100 no-js:opacity-100;
   }
-
-  /* Success / error pop-up after the contact form sends (built by portfolio.js) */
-  .toast-terminal {
-    @apply fixed top-6 left-1/2 z-[60] w-[min(92vw,26rem)] -translate-x-1/2 rounded-2xl border-[3px] border-(--fg) bg-(--fg) font-mono text-(--bg) shadow-[8px_8px_0_rgb(0_0_0/0.35)];
-    transition: opacity 300ms ease, transform 400ms var(--ease-reveal, cubic-bezier(0.22, 1, 0.36, 1));
-    opacity: 0;
-    transform: translate(-50%, -1.5rem) scale(0.95);
-
-    &.is-open { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    &[data-state="error"] { @apply border-dashed; }
-  }
-  .toast-terminal__bar {
-    @apply flex items-center justify-between border-b border-(--bg)/30 px-4 py-2 text-xs;
-  }
-  .toast-terminal__close {
-    @apply cursor-pointer px-1 text-base leading-none transition-transform duration-200 hover:scale-110 active:scale-75;
-  }
-  .toast-terminal__body { @apply px-4 py-3 text-sm leading-6; }
-  .toast-terminal__progress {
-    @apply h-1 origin-left rounded-b-xl bg-(--bg);
-    animation: toast-progress 4s linear forwards;
-  }
-  @keyframes toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-  @media (prefers-reduced-motion: reduce) { .toast-terminal { transition: none; } }
 }

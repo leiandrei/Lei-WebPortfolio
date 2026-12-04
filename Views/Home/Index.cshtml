@@ -2,13 +2,9 @@
 @{
     ViewData["Title"] = "~portfolio/lei_";
     var up = "<svg viewBox=\"0 0 35 33\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M2 31 17.5 3 33 31\"/></svg>";
-    var skillCols = new[] {
-        Model.SkillCategories.Where((c, i) => i % 2 == 0).ToList(),
-        Model.SkillCategories.Where((c, i) => i % 2 == 1).ToList()
-    };
 }
 
-@* ============ HERO (white) ============ *@
+
 <section id="hi" class="page-section hero surface-light">
     <div class="hero__grid reveal-section">
         <div class="hero__text">
@@ -23,7 +19,7 @@
     </div>
 </section>
 
-@* ============ ABOUT (black) ============ *@
+
 <section id="about" class="page-section surface-dark">
     <div class="about__grid reveal-section">
         <div>
@@ -39,12 +35,7 @@
         </div>
         <div class="about__certs">
             <h3 class="card-title">&gt; ./about/certifications</h3>
-            <ul class="list-lines list-lines--roomy">
-                @foreach (var cert in Model.Certifications)
-                {
-                    <li class="list-line"><a class="terminal-link" href="@cert.Url" target="_blank" rel="noopener noreferrer">&gt; @cert.Label</a></li>
-                }
-            </ul>
+            @await Html.PartialAsync("_CertificationBadges")
         </div>
     </div>
     <a class="scroll-arrow" href="#top" aria-label="Back up">@Html.Raw(up)</a>
@@ -54,7 +45,7 @@
 <section id="experience" class="page-section surface-light">
     <div class="reveal-section">
         <h2 class="section-heading" data-typing><span class="typed-prefix">$ </span><span class="typed">experience</span></h2>
-        <h3 class="card-title"><a class="terminal-link" href="@Model.InternshipProjectUrl" target="_blank" rel="noopener noreferrer">&gt;@Model.ExperienceRole</a></h3>
+        <h3 class="card-title"><a class="terminal-link" href="@Model.InternshipProjectUrl" target="_blank" rel="noopener noreferrer">&gt; ./@Model.ExperienceRole</a></h3>
         <div class="experience__body terminal-text">
             @foreach (var item in Model.ExperienceHighlights)
             {
@@ -66,51 +57,17 @@
     <a class="scroll-arrow" href="#about" aria-label="Back up">@Html.Raw(up)</a>
 </section>
 
-@* ============ SKILLS (white) ============ *@
 <section id="skills" class="page-section skills surface-light">
     <div class="reveal-section">
         <h2 class="section-heading" data-typing><span class="typed-prefix">$ </span><span class="typed">skills</span></h2>
-        <div class="skills__grid">
-            @foreach (var col in skillCols)
-            {
-                <div>
-                    @foreach (var g in col)
-                    {
-                        <div class="skill-group">
-                            <h3 class="group-title">&gt; @g.DirectoryPath</h3>
-                            <p class="group-title">&gt; ls</p>
-                            <ul class="chip-list">
-                                @foreach (var s in g.Items)
-                                {
-                                    <li class="chip @(s.Length > 11 ? "chip--xs" : "")">@s</li>
-                                }
-                            </ul>
-                        </div>
-                    }
-                </div>
-            }
-        </div>
+        @await Html.PartialAsync("_SkillsScatter")
     </div>
     <a class="scroll-arrow" href="#experience" aria-label="Back up">@Html.Raw(up)</a>
 </section>
 
-@* ============ PROJECTS (black) ============ *@
-<section id="projects" class="page-section surface-dark">
-    <div class="reveal-section">
-        <h2 class="section-heading" data-typing><span class="typed-prefix">$ </span><span class="typed">projects</span></h2>
-        <div class="projects__grid">
-            @foreach (var p in Model.Projects)
-            {
-                <article class="project-card">
-                    <h3 class="card-title"><a class="terminal-link" href="@p.Url" target="_blank" rel="noopener noreferrer">&gt; @p.Slug</a></h3>
-                    <ul class="project-tags">
-                        @foreach (var t in p.Tags) { <li class="chip">@t</li> }
-                    </ul>
-                    <p class="project-card__desc prompt-dollar">@p.Description</p>
-                </article>
-            }
-        </div>
-    </div>
+<section id="projects" class="page-section surface-dark mvc-project-section">
+    <h2 class="mvc-sr-only">Projects</h2>
+    @await Html.PartialAsync("_ProjectTerminal")
     <a class="scroll-arrow" href="#skills" aria-label="Back up">@Html.Raw(up)</a>
 </section>
 
@@ -153,7 +110,6 @@
 </section>
 
 @section Scripts {
-    @* Keep your portfolio.js only for the contact form submit (#contact-form / #contact-status).
-       Remove its old typing, chatbot and reveal code — site.js now handles those. *@
+    @* Contact handling remains separate from the four new UI sections. *@
     <script src="~/js/portfolio.js" asp-append-version="true"></script>
 }

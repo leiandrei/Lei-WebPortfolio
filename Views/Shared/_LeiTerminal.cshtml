@@ -1,0 +1,9 @@
+<button class="mvc-portfolio-ui mvc-chat-fab" type="button" aria-controls="lei-terminal" aria-expanded="false" aria-label="Open lei.ai assistant">&gt; _</button>
+<section class="mvc-portfolio-ui mvc-chat-panel" id="lei-terminal" role="dialog" aria-label="lei.ai terminal" aria-hidden="true" hidden data-chat-endpoint="@Url.Content("~/api/chat")">
+  <div class="mvc-terminal-bar"><p><svg class="mvc-git-icon" aria-hidden="true" viewBox="0 0 16 16"><path class="git-red" d="M8 1L11.5 4.5L8 8L4.5 4.5Z"/><path class="git-green" d="M4.5 4.5L8 8L4.5 11.5L1 8Z"/><path class="git-blue" d="M11.5 4.5L15 8L11.5 11.5L8 8Z"/><path class="git-yellow" d="M8 8L11.5 11.5L8 15L4.5 11.5Z"/><g class="git-lines"><circle cx="8" cy="5.2" r="1.05"/><circle cx="8" cy="10.8" r="1.05"/><circle cx="10.6" cy="8" r="1.05"/><path d="M8 5.2V10.8M8 6.4L10.2 8" fill="none" stroke-width="1.1"/></g></svg><span>MING64: lei.ai</span></p><button type="button" class="mvc-chat-close" aria-label="Close terminal">×</button></div>
+  <div class="mvc-chat-body">
+    <div class="mvc-chat-history"><p class="mvc-git-muted">lei.ai v0.1 — type 'help' to get started</p></div>
+    <div class="mvc-chat-entry"><p class="mvc-git-prompt" aria-hidden="true"><span class="mvc-git-user">LEI@@Lei</span> <span class="mvc-git-env">MINGW64</span> <span class="mvc-git-path">~/lei.ai</span></p><form class="mvc-chat-form"><span aria-hidden="true">$&nbsp;</span><input class="mvc-chat-input" aria-label="Terminal command" autocomplete="off" spellcheck="false" /></form></div>
+  </div>
+  <p class="mvc-sr-only mvc-chat-status" role="status" aria-live="polite"></p>
+</section>
